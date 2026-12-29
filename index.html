@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>StreamShare</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1f2630;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent-ink: #06121f;
+    --good: #3fb950;
+    --danger: #f85149;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  button, input { font: inherit; }
+
+  .shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .status .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex: none;
+  }
+
+  .status.live .dot { background: var(--good); }
+  .status.live { color: var(--text); }
+
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  [hidden] { display: none !important; }
+
+  .card {
+    width: 100%;
+    max-width: 640px;
+    margin: 6vh auto 0;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+
+  .card h1 {
+    margin: 0 0 6px;
+    font-size: 1.35rem;
+  }
+
+  .card p {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .field label {
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  input[type="text"], input[type="password"] {
+    width: 100%;
+    padding: 10px 12px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+  }
+
+  input[type="text"]:focus, input[type="password"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.2);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-2);
+    color: var(--text);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn:hover { border-color: #4b5563; }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 650;
+  }
+
+  .btn.primary:hover { filter: brightness(1.07); }
+
+  .btn.small { padding: 7px 10px; font-size: 0.86rem; }
+
+  .form-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .link-output {
+    flex: 1 1 260px;
+    min-width: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+  }
+
+  .note {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .error {
+    color: var(--danger);
+    font-size: 0.86rem;
+    margin-top: 10px;
+  }
+
+  .watch {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 260px;
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.88rem;
+  }
+
+  .tab:hover { color: var(--text); border-color: #4b5563; }
+
+  .tab[aria-selected="true"] {
+    color: var(--accent-ink);
+    background: var(--accent);
+    border-color: var(--accent);
+    font-weight: 650;
+  }
+
+  .tab .tab-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .stage {
+    position: relative;
+    flex: 1;
+    min-height: 320px;
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  #stageFrame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #000;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px;
+    text-align: center;
+    background: rgba(13, 17, 23, 0.72);
+    pointer-events: none;
+  }
+
+  .overlay strong { font-size: 1.05rem; }
+  .overlay span { color: var(--muted); font-size: 0.9rem; }
+
+  .hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    main { padding: 8px; }
+    .card { margin-top: 16px; padding: 16px; }
+    .stage { min-height: 240px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">StreamShare</div>
+    <div id="status" class="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="statusText"></span>
+    </div>
+  </header>
+
+  <main>
+    <section id="setupView" class="card" hidden>
+      <h1>Create a room link</h1>
+      <p>
+        The room name, stream IDs, and password stay in the link after <code>#</code>.
+        They are never committed to the repository or sent to GitHub Pages.
+      </p>
+
+      <form id="setupForm" autocomplete="off">
+        <div class="field">
+          <label for="roomInput">Room name</label>
+          <input id="roomInput" type="text" spellcheck="false" autocapitalize="none" maxlength="64" required>
+        </div>
+        <div class="field">
+          <label for="passInput">Room password</label>
+          <input id="passInput" type="password" maxlength="128" required>
+        </div>
+        <div class="form-row">
+          <button class="btn primary" type="submit">Generate permanent link</button>
+        </div>
+        <div id="setupError" class="error" hidden></div>
+      </form>
+
+      <div id="resultBox" hidden>
+        <div class="field" style="margin-top:18px">
+          <label for="linkOutput">Permanent link — bookmark this or pin it in Discord</label>
+          <div class="form-row">
+            <input id="linkOutput" class="link-output" type="text" readonly>
+            <button id="copyLinkBtn" class="btn primary small" type="button">Copy</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <a id="openLink" class="btn small" href="#">Open it now</a>
+        </div>
+      </div>
+
+      <div class="note">
+        In Game Capture, use the same room and password, with a unique stream ID per person
+        (for example <code>sala1</code>, <code>sala2</code>). Viewers only need this link.
+      </div>
+    </section>
+
+    <section id="watchView" class="watch" hidden>
+      <div class="toolbar">
+        <div id="streamTabs" class="tabs" role="tablist" aria-label="Streams"></div>
+        <button id="refreshBtn" class="btn small" type="button" title="Reload the current view">Refresh</button>
+      </div>
+      <div class="stage">
+        <iframe id="stageFrame" title="Stream viewer" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe>
+        <div id="emptyOverlay" class="overlay" hidden>
+          <strong>No one is live yet</strong>
+          <span>This page updates automatically when someone goes live.</span>
+        </div>
+      </div>
+      <p class="hint">Pick a stream above, or choose All to see everyone in the room.</p>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var VDO_ORIGIN = "https://vdo.ninja";
+  var POLL_MS = 2000;
+
+  var setupView = document.getElementById("setupView");
+  var watchView = document.getElementById("watchView");
+  var setupForm = document.getElementById("setupForm");
+  var roomInput = document.getElementById("roomInput");
+  var passInput = document.getElementById("passInput");
+  var setupError = document.getElementById("setupError");
+  var resultBox = document.getElementById("resultBox");
+  var linkOutput = document.getElementById("linkOutput");
+  var copyLinkBtn = document.getElementById("copyLinkBtn");
+  var openLink = document.getElementById("openLink");
+
+  var statusEl = document.getElementById("status");
+  var statusText = document.getElementById("statusText");
+  var streamTabs = document.getElementById("streamTabs");
+  var refreshBtn = document.getElementById("refreshBtn");
+  var stageFrame = document.getElementById("stageFrame");
+  var emptyOverlay = document.getElementById("emptyOverlay");
+
+  var config = null;
+  var streams = {};
+  var activeId = "all";
+  var pollTimer = null;
+  var queryInFlight = false;
+
+  function setStatus(text, isLive) {
+    statusText.textContent = text;
+    statusEl.classList.toggle("live", !!isLive);
+  }
+
+  function readConfig() {
+    var raw = window.location.hash.replace(/^#/, "");
+    if (!raw) return null;
+    var params = new URLSearchParams(raw);
+    var room = (params.get("room") || "").trim();
+    var password = params.get("password");
+    if (password === null) password = params.get("pw");
+    if (password === null) password = params.get("p");
+    password = (password || "").trim();
+    if (!room || !password) return null;
+    return { room: room, password: password };
+  }
+
+  function buildVdoUrl(mode, streamId) {
+    var params = new URLSearchParams();
+    params.set("room", config.room);
+    params.set("password", config.password);
+    if (mode === "all") {
+      params.set("scene", "0");
+    } else {
+      params.set("view", streamId);
+      params.set("solo", "1");
+      params.set("retry", "10");
+    }
+    return VDO_ORIGIN + "/?" + params.toString();
+  }
+
+  function labelFor(id) {
+    var label = streams[id];
+    if (typeof label === "string" && label.trim()) return label.trim();
+    return id;
+  }
+
+  function renderTabs() {
+    streamTabs.textContent = "";
+
+    function addTab(id, text) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tab";
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", activeId === id ? "true" : "false");
+      btn.dataset.streamId = id;
+
+      var span = document.createElement("span");
+      span.className = "tab-label";
+      span.textContent = text;
+      btn.appendChild(span);
+
+      btn.addEventListener("click", function () {
+        if (id === activeId) return;
+        selectStream(id);
+      });
+      streamTabs.appendChild(btn);
+    }
+
+    addTab("all", "All");
+
+    var ids = Object.keys(streams);
+    ids.sort(function (a, b) {
+      return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+    });
+    ids.forEach(function (id) {
+      addTab(id, labelFor(id));
+    });
+
+    if (activeId !== "all" && !Object.prototype.hasOwnProperty.call(streams, activeId)) {
+      addTab(activeId, labelFor(activeId));
+    }
+  }
+
+  function updateOverlay() {
+    emptyOverlay.hidden = !(activeId === "all" && Object.keys(streams).length === 0);
+  }
+
+  function updateStatus() {
+    var count = Object.keys(streams).length;
+    if (activeId === "all") {
+      if (count > 0) setStatus(count + (count === 1 ? " stream live" : " streams live"), true);
+      else setStatus("Waiting for someone to go live", false);
+    } else {
+      setStatus("Watching " + labelFor(activeId), true);
+    }
+  }
+
+  function render() {
+    renderTabs();
+    updateOverlay();
+    updateStatus();
+  }
+
+  function stopPolling() {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+    queryInFlight = false;
+  }
+
+  function queryStreams() {
+    if (activeId !== "all" || queryInFlight) return;
+    if (!stageFrame.contentWindow) return;
+    queryInFlight = true;
+    try {
+      stageFrame.contentWindow.postMessage({ getStreamIDs: true, cib: "streamshare" }, VDO_ORIGIN);
+    } catch (err) {
+      queryInFlight = false;
+    }
+  }
+
+  function startPolling() {
+    stopPolling();
+    pollTimer = setInterval(queryStreams, POLL_MS);
+  }
+
+  function selectStream(id) {
+    activeId = id;
+    if (id === "all") {
+      streams = {};
+      stageFrame.src = buildVdoUrl("all");
+      render();
+      startPolling();
+    } else {
+      stopPolling();
+      stageFrame.src = buildVdoUrl("solo", id);
+      render();
+    }
+  }
+
+  function applyStreamMap(map) {
+    var next = {};
+    Object.keys(map || {}).forEach(function (id) {
+      if (id) next[id] = map[id];
+    });
+    streams = next;
+    if (activeId === "all") {
+      render();
+    } else if (Object.prototype.hasOwnProperty.call(streams, activeId)) {
+      renderTabs();
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (event.origin !== VDO_ORIGIN) return;
+    if (!stageFrame.contentWindow || event.source !== stageFrame.contentWindow) return;
+    var data = event.data;
+    if (!data || typeof data !== "object") return;
+
+    if (data.streamIDs && typeof data.streamIDs === "object") {
+      queryInFlight = false;
+      if (activeId === "all") applyStreamMap(data.streamIDs);
+      return;
+    }
+
+    if (data.action === "guest-connected" || data.action === "guest-disconnected") {
+      if (activeId === "all") queryStreams();
+    }
+  });
+
+  stageFrame.addEventListener("load", function () {
+    queryInFlight = false;
+    if (activeId === "all") setTimeout(queryStreams, 300);
+  });
+
+  refreshBtn.addEventListener("click", function () {
+    if (activeId === "all") {
+      streams = {};
+      stageFrame.src = buildVdoUrl("all");
+      render();
+      startPolling();
+    } else {
+      stageFrame.src = buildVdoUrl("solo", activeId);
+    }
+  });
+
+  function startWatch(cfg) {
+    config = cfg;
+    activeId = "all";
+    streams = {};
+    queryInFlight = false;
+    setupView.hidden = true;
+    watchView.hidden = false;
+    stageFrame.src = buildVdoUrl("all");
+    render();
+    startPolling();
+  }
+
+  function showSetup(message) {
+    stopPolling();
+    watchView.hidden = true;
+    setupView.hidden = false;
+    if (message) {
+      setupError.textContent = message;
+      setupError.hidden = false;
+    }
+    setStatus("", false);
+    statusText.textContent = "";
+    roomInput.focus();
+  }
+
+  function makePermanentLink(room, password) {
+    var base;
+    if (window.location.protocol === "file:") {
+      base = "https://YOUR-USERNAME.github.io/YOUR-REPO/";
+    } else {
+      base = window.location.origin + window.location.pathname;
+    }
+    var hash = new URLSearchParams({ room: room, password: password }).toString();
+    return base + "#" + hash;
+  }
+
+  setupForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var room = roomInput.value.trim();
+    var password = passInput.value.trim();
+    setupError.hidden = true;
+    if (!room || !password) {
+      setupError.textContent = "Enter both a room name and a password.";
+      setupError.hidden = false;
+      return;
+    }
+    if (/[\s#&?=/\\]/.test(room)) {
+      setupError.textContent = "Room name cannot contain spaces or # & ? = / \\ characters.";
+      setupError.hidden = false;
+      return;
+    }
+    var url = makePermanentLink(room, password);
+    linkOutput.value = url;
+    openLink.href = url;
+    resultBox.hidden = false;
+    linkOutput.focus();
+    linkOutput.select();
+  });
+
+  copyLinkBtn.addEventListener("click", async function () {
+    if (!linkOutput.value) return;
+    try {
+      await navigator.clipboard.writeText(linkOutput.value);
+      copyLinkBtn.textContent = "Copied";
+      setTimeout(function () { copyLinkBtn.textContent = "Copy"; }, 1400);
+    } catch (err) {
+      linkOutput.focus();
+      linkOutput.select();
+      copyLinkBtn.textContent = "Select & copy";
+      setTimeout(function () { copyLinkBtn.textContent = "Copy"; }, 1800);
+    }
+  });
+
+  function route() {
+    stopPolling();
+    var cfg = readConfig();
+    if (cfg) {
+      startWatch(cfg);
+    } else if (window.location.hash && window.location.hash.length > 1) {
+      showSetup("This link is missing a room name or password. Create a new link below.");
+    } else {
+      showSetup();
+    }
+  }
+
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
