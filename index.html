@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Static viewer for a VDO.Ninja room: share one permanent link and pick which live stream to watch.">
 <title>StreamShare</title>
 <style>
   :root {
@@ -92,8 +93,7 @@
     display: flex;
     flex-direction: column;
     width: 100%;
-    max-width: 1500px;
-    margin: 0 auto;
+    min-width: 0;
     padding: 12px;
     gap: 10px;
   }
@@ -293,6 +293,7 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
+    overflow-x: hidden;
     overflow-y: auto;
     padding-right: 2px;
   }
@@ -356,6 +357,75 @@
 
   .sidebar-foot .btn { flex: 1; }
 
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    flex: none;
+  }
+
+  .icon {
+    display: block;
+    flex: none;
+  }
+
+  .icon-expand { display: none; }
+
+  .sidebar.collapsed {
+    flex: 0 0 48px;
+    width: 48px;
+    padding: 8px 5px;
+  }
+
+  .sidebar.collapsed .sidebar-head {
+    justify-content: center;
+  }
+
+  .sidebar.collapsed .sidebar-title,
+  .sidebar.collapsed .sidebar-hint,
+  .sidebar.collapsed .sidebar-foot {
+    display: none;
+  }
+
+  .sidebar.collapsed .icon-collapse { display: none; }
+  .sidebar.collapsed .icon-expand { display: block; }
+
+  .sidebar.collapsed .tabs {
+    width: 100%;
+    align-items: center;
+    padding-right: 0;
+  }
+
+  .sidebar.collapsed .tab {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .sidebar.collapsed .tab[aria-selected="false"] { color: var(--text); }
+
+  .sidebar.collapsed .tab::before,
+  .sidebar.collapsed .tab-label {
+    display: none;
+  }
+
+  .tab .tab-initial {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font-weight: 700;
+    font-size: 0.86rem;
+    line-height: 1;
+  }
+
+  .tab .tab-initial svg { display: block; }
+
+  .sidebar.collapsed .tab .tab-initial { display: inline-flex; }
+
   .stage-wrap {
     position: relative;
     flex: 1;
@@ -372,14 +442,6 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     overflow: hidden;
-  }
-
-  .sidebar-open {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    z-index: 3;
-    background: rgba(22, 27, 34, 0.9);
   }
 
   #stageFrame {
@@ -409,7 +471,7 @@
   .overlay span { color: var(--muted); font-size: 0.9rem; }
 
   @media (max-width: 760px) {
-    .sidebar {
+    .sidebar:not(.collapsed) {
       position: absolute;
       top: 0;
       left: 0;
@@ -418,8 +480,6 @@
       width: min(78vw, 250px);
       box-shadow: 12px 0 32px rgba(0, 0, 0, 0.5);
     }
-
-    .sidebar-open { top: 8px; left: 8px; }
   }
 
   @media (max-width: 600px) {
@@ -465,7 +525,7 @@
 
       <div id="resultBox" hidden>
         <div class="field" style="margin-top:18px">
-          <label for="linkOutput">Permanent link — bookmark this or pin it in Discord</label>
+          <label for="linkOutput">Permanent link — bookmark it or share it with your group</label>
           <div class="form-row">
             <input id="linkOutput" class="link-output" type="text" readonly>
             <button id="copyLinkBtn" class="btn primary small" type="button">Copy</button>
@@ -491,7 +551,7 @@
           </li>
           <li>
             In <strong>Stream / URL</strong>, enter your <strong>display name in the room</strong>
-            &mdash; a unique name per person, for example <code>sala1</code>, <code>sala2</code>.
+            &mdash; a unique name per person, for example <code>stream1</code>, <code>stream2</code>.
             In <strong>Password</strong>, enter the room password from above.
           </li>
           <li>
@@ -523,7 +583,10 @@
       <aside id="streamSidebar" class="sidebar" aria-label="Stream list">
         <div class="sidebar-head">
           <span class="sidebar-title">Streams</span>
-          <button id="sidebarToggle" class="btn small" type="button" aria-controls="streamSidebar" aria-expanded="true" title="Hide stream list">Hide</button>
+          <button id="sidebarToggle" class="btn icon-btn" type="button" aria-controls="streamTabs" aria-expanded="true" aria-label="Hide stream list" title="Hide stream list">
+            <svg class="icon icon-collapse" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="icon icon-expand" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
         </div>
         <div id="streamTabs" class="tabs" role="tablist" aria-label="Streams" aria-orientation="vertical"></div>
         <p class="sidebar-hint">Choose a stream, or <strong>All</strong> to see everyone in the room.</p>
@@ -532,7 +595,6 @@
         </div>
       </aside>
       <div class="stage-wrap">
-        <button id="sidebarOpen" class="btn small sidebar-open" type="button" aria-controls="streamSidebar" aria-expanded="false" title="Show stream list" hidden>Streams</button>
         <div class="stage">
           <iframe id="stageFrame" title="Stream viewer" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe>
           <div id="emptyOverlay" class="overlay" hidden>
@@ -569,7 +631,6 @@
   var streamTabs = document.getElementById("streamTabs");
   var streamSidebar = document.getElementById("streamSidebar");
   var sidebarToggle = document.getElementById("sidebarToggle");
-  var sidebarOpen = document.getElementById("sidebarOpen");
   var refreshBtn = document.getElementById("refreshBtn");
   var stageFrame = document.getElementById("stageFrame");
   var emptyOverlay = document.getElementById("emptyOverlay");
@@ -605,10 +666,11 @@
   }
 
   function applySidebarState() {
-    streamSidebar.hidden = sidebarCollapsed;
-    sidebarOpen.hidden = !sidebarCollapsed;
+    streamSidebar.classList.toggle("collapsed", sidebarCollapsed);
     sidebarToggle.setAttribute("aria-expanded", sidebarCollapsed ? "false" : "true");
-    sidebarOpen.setAttribute("aria-expanded", sidebarCollapsed ? "false" : "true");
+    var label = sidebarCollapsed ? "Show stream list" : "Hide stream list";
+    sidebarToggle.setAttribute("aria-label", label);
+    sidebarToggle.title = label;
   }
 
   function setSidebarCollapsed(next, persist) {
@@ -650,6 +712,11 @@
     return id;
   }
 
+  function initialFor(text) {
+    var first = Array.from(String(text || "").trim())[0];
+    return first ? first.toUpperCase() : "?";
+  }
+
   function renderTabs() {
     streamTabs.textContent = "";
 
@@ -659,6 +726,7 @@
       btn.className = "tab";
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", activeId === id ? "true" : "false");
+      btn.setAttribute("aria-label", text);
       btn.dataset.streamId = id;
       btn.title = text;
 
@@ -667,8 +735,21 @@
       span.textContent = text;
       btn.appendChild(span);
 
+      var initial = document.createElement("span");
+      initial.className = "tab-initial";
+      initial.setAttribute("aria-hidden", "true");
+      if (id === "all") {
+        initial.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" focusable="false"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="currentColor"/><rect x="13" y="3" width="8" height="8" rx="1.5" fill="currentColor"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="currentColor"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="currentColor"/></svg>';
+      } else {
+        initial.textContent = initialFor(text);
+      }
+      btn.appendChild(initial);
+
       btn.addEventListener("click", function () {
-        if (id === activeId) return;
+        if (id === activeId) {
+          if (narrowQuery.matches) setSidebarCollapsed(true, false);
+          return;
+        }
         selectStream(id);
       });
       streamTabs.appendChild(btn);
@@ -807,11 +888,7 @@
   });
 
   sidebarToggle.addEventListener("click", function () {
-    setSidebarCollapsed(true, true);
-  });
-
-  sidebarOpen.addEventListener("click", function () {
-    setSidebarCollapsed(false, true);
+    setSidebarCollapsed(!sidebarCollapsed, true);
   });
 
   function onNarrowChange(event) {
