@@ -42,6 +42,16 @@
     flex-direction: column;
   }
 
+  body.watching .shell {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  body.watching main {
+    min-height: 0;
+  }
+
   .topbar {
     display: flex;
     align-items: center;
@@ -181,54 +191,137 @@
     font-size: 0.82rem;
   }
 
-  .note {
-    margin-top: 16px;
-    color: var(--muted);
-    font-size: 0.82rem;
-  }
-
   .error {
     color: var(--danger);
     font-size: 0.86rem;
     margin-top: 10px;
   }
 
-  .watch {
-    flex: 1;
+  .guide {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  .guide h2 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+  }
+
+  .guide p {
+    margin: 0 0 10px;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .guide a { color: var(--accent); }
+
+  .guide .steps {
+    margin: 0;
+    padding-left: 20px;
     display: flex;
     flex-direction: column;
+    gap: 8px;
+    color: var(--text);
+    font-size: 0.9rem;
+  }
+
+  .guide .steps ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 0.87rem;
+  }
+
+  .guide code {
+    padding: 1px 5px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--panel-2);
+    font-size: 0.82em;
+  }
+
+  .guide .guide-foot {
+    margin: 12px 0 0;
+    font-size: 0.82rem;
+  }
+
+  .watch {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
     gap: 10px;
     min-height: 0;
   }
 
-  .toolbar {
+  .sidebar {
+    flex: 0 0 232px;
+    width: 232px;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .sidebar-head {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
-    flex-wrap: wrap;
+  }
+
+  .sidebar-title {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
   }
 
   .tabs {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
     flex: 1;
-    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    padding-right: 2px;
   }
 
   .tab {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 7px;
-    max-width: 260px;
-    padding: 7px 12px;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 10px;
     border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--panel);
+    border-radius: 8px;
+    background: var(--panel-2);
     color: var(--muted);
     cursor: pointer;
     font-size: 0.88rem;
+    text-align: left;
   }
+
+  .tab::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--good);
+  }
+
+  .tab[data-stream-id="all"]::before { background: var(--muted); }
 
   .tab:hover { color: var(--text); border-color: #4b5563; }
 
@@ -239,20 +332,54 @@
     font-weight: 650;
   }
 
+  .tab[aria-selected="true"]::before { background: var(--accent-ink); }
+
   .tab .tab-label {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
+  .sidebar-hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.76rem;
+    line-height: 1.35;
+  }
+
+  .sidebar-foot {
+    display: flex;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .sidebar-foot .btn { flex: 1; }
+
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+  }
+
   .stage {
     position: relative;
     flex: 1;
-    min-height: 320px;
+    min-height: 200px;
     background: #000;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     overflow: hidden;
+  }
+
+  .sidebar-open {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 3;
+    background: rgba(22, 27, 34, 0.9);
   }
 
   #stageFrame {
@@ -281,17 +408,25 @@
   .overlay strong { font-size: 1.05rem; }
   .overlay span { color: var(--muted); font-size: 0.9rem; }
 
-  .hint {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.8rem;
-    text-align: center;
+  @media (max-width: 760px) {
+    .sidebar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 4;
+      width: min(78vw, 250px);
+      box-shadow: 12px 0 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .sidebar-open { top: 8px; left: 8px; }
   }
 
   @media (max-width: 600px) {
     main { padding: 8px; }
     .card { margin-top: 16px; padding: 16px; }
-    .stage { min-height: 240px; }
+    .watch { gap: 8px; }
+    .stage { min-height: 180px; }
   }
 </style>
 </head>
@@ -316,7 +451,7 @@
       <form id="setupForm" autocomplete="off">
         <div class="field">
           <label for="roomInput">Room name</label>
-          <input id="roomInput" type="text" spellcheck="false" autocapitalize="none" maxlength="64" required>
+          <input id="roomInput" type="text" spellcheck="false" autocapitalize="none" maxlength="30" required>
         </div>
         <div class="field">
           <label for="passInput">Room password</label>
@@ -341,25 +476,71 @@
         </div>
       </div>
 
-      <div class="note">
-        In Game Capture, use the same room and password, with a unique stream ID per person
-        (for example <code>sala1</code>, <code>sala2</code>). Viewers only need this link.
-      </div>
+      <section class="guide" aria-labelledby="guideTitle">
+        <h2 id="guideTitle">How to go live with Game Capture</h2>
+        <p>
+          Each streamer installs
+          <a href="https://vdo.ninja/gamecapture" target="_blank" rel="noopener noreferrer">VDO.Ninja Game Capture</a>
+          (free). Viewers only need the permanent link above.
+        </p>
+        <ol class="steps">
+          <li>
+            <strong>Download and install Game Capture</strong> from
+            <a href="https://vdo.ninja/gamecapture" target="_blank" rel="noopener noreferrer">vdo.ninja/gamecapture</a>,
+            open it, and pick the app window you want to share.
+          </li>
+          <li>
+            In <strong>Stream / URL</strong>, enter your <strong>display name in the room</strong>
+            &mdash; a unique name per person, for example <code>sala1</code>, <code>sala2</code>.
+            In <strong>Password</strong>, enter the room password from above.
+          </li>
+          <li>
+            Open the <strong>Advanced</strong> options (<em>Show advanced settings</em>) and set:
+            <ul>
+              <li><strong>Room</strong>: the room name from above.</li>
+              <li>
+                <strong>Resolution</strong> and <strong>FPS</strong>: pick better values than the poor
+                defaults, such as <code>1920x1080</code> and <code>30</code> or <code>60</code>.
+              </li>
+              <li><strong>Audio Source</strong>: <code>Selected window/app audio</code>, with the microphone on <code>No microphone</code> for app-only sound.</li>
+              <li><strong>Max Viewers</strong>: <code>10</code>.</li>
+              <li>Enable <strong>Prefer newest frame</strong> and <strong>Adaptive bitrate</strong>.</li>
+            </ul>
+          </li>
+          <li>
+            Click <strong>Go Live</strong>. Your stream appears in the room automatically; the link
+            above stays the same.
+          </li>
+        </ol>
+        <p class="guide-foot">
+          To share a different app, click <strong>Stop</strong>, pick the new window, and click
+          <strong>Go Live</strong> again with the same name.
+        </p>
+      </section>
     </section>
 
     <section id="watchView" class="watch" hidden>
-      <div class="toolbar">
-        <div id="streamTabs" class="tabs" role="tablist" aria-label="Streams"></div>
-        <button id="refreshBtn" class="btn small" type="button" title="Reload the current view">Refresh</button>
-      </div>
-      <div class="stage">
-        <iframe id="stageFrame" title="Stream viewer" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe>
-        <div id="emptyOverlay" class="overlay" hidden>
-          <strong>No one is live yet</strong>
-          <span>This page updates automatically when someone goes live.</span>
+      <aside id="streamSidebar" class="sidebar" aria-label="Stream list">
+        <div class="sidebar-head">
+          <span class="sidebar-title">Streams</span>
+          <button id="sidebarToggle" class="btn small" type="button" aria-controls="streamSidebar" aria-expanded="true" title="Hide stream list">Hide</button>
+        </div>
+        <div id="streamTabs" class="tabs" role="tablist" aria-label="Streams" aria-orientation="vertical"></div>
+        <p class="sidebar-hint">Choose a stream, or <strong>All</strong> to see everyone in the room.</p>
+        <div class="sidebar-foot">
+          <button id="refreshBtn" class="btn small" type="button" title="Reload the current view">Refresh</button>
+        </div>
+      </aside>
+      <div class="stage-wrap">
+        <button id="sidebarOpen" class="btn small sidebar-open" type="button" aria-controls="streamSidebar" aria-expanded="false" title="Show stream list" hidden>Streams</button>
+        <div class="stage">
+          <iframe id="stageFrame" title="Stream viewer" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe>
+          <div id="emptyOverlay" class="overlay" hidden>
+            <strong>No one is live yet</strong>
+            <span>This page updates automatically when someone goes live.</span>
+          </div>
         </div>
       </div>
-      <p class="hint">Pick a stream above, or choose All to see everyone in the room.</p>
     </section>
   </main>
 </div>
@@ -370,6 +551,7 @@
 
   var VDO_ORIGIN = "https://vdo.ninja";
   var POLL_MS = 2000;
+  var SIDEBAR_KEY = "streamshare.sidebarCollapsed";
 
   var setupView = document.getElementById("setupView");
   var watchView = document.getElementById("watchView");
@@ -385,19 +567,54 @@
   var statusEl = document.getElementById("status");
   var statusText = document.getElementById("statusText");
   var streamTabs = document.getElementById("streamTabs");
+  var streamSidebar = document.getElementById("streamSidebar");
+  var sidebarToggle = document.getElementById("sidebarToggle");
+  var sidebarOpen = document.getElementById("sidebarOpen");
   var refreshBtn = document.getElementById("refreshBtn");
   var stageFrame = document.getElementById("stageFrame");
   var emptyOverlay = document.getElementById("emptyOverlay");
+  var narrowQuery = window.matchMedia("(max-width: 760px)");
 
   var config = null;
   var streams = {};
   var activeId = "all";
   var pollTimer = null;
   var queryInFlight = false;
+  var sidebarCollapsed = false;
 
   function setStatus(text, isLive) {
     statusText.textContent = text;
     statusEl.classList.toggle("live", !!isLive);
+  }
+
+  function initialSidebarCollapsed() {
+    if (narrowQuery.matches) return true;
+    try {
+      var saved = window.localStorage.getItem(SIDEBAR_KEY);
+      if (saved === "1") return true;
+      if (saved === "0") return false;
+    } catch (err) {}
+    return false;
+  }
+
+  function saveSidebarPref() {
+    if (narrowQuery.matches) return;
+    try {
+      window.localStorage.setItem(SIDEBAR_KEY, sidebarCollapsed ? "1" : "0");
+    } catch (err) {}
+  }
+
+  function applySidebarState() {
+    streamSidebar.hidden = sidebarCollapsed;
+    sidebarOpen.hidden = !sidebarCollapsed;
+    sidebarToggle.setAttribute("aria-expanded", sidebarCollapsed ? "false" : "true");
+    sidebarOpen.setAttribute("aria-expanded", sidebarCollapsed ? "false" : "true");
+  }
+
+  function setSidebarCollapsed(next, persist) {
+    sidebarCollapsed = !!next;
+    applySidebarState();
+    if (persist) saveSidebarPref();
   }
 
   function readConfig() {
@@ -443,6 +660,7 @@
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", activeId === id ? "true" : "false");
       btn.dataset.streamId = id;
+      btn.title = text;
 
       var span = document.createElement("span");
       span.className = "tab-label";
@@ -527,6 +745,18 @@
       stageFrame.src = buildVdoUrl("solo", id);
       render();
     }
+    if (narrowQuery.matches) setSidebarCollapsed(true, false);
+  }
+
+  function sameStreamMap(a, b) {
+    var aKeys = Object.keys(a);
+    var bKeys = Object.keys(b);
+    if (aKeys.length !== bKeys.length) return false;
+    for (var i = 0; i < aKeys.length; i++) {
+      var key = aKeys[i];
+      if (!Object.prototype.hasOwnProperty.call(b, key) || a[key] !== b[key]) return false;
+    }
+    return true;
   }
 
   function applyStreamMap(map) {
@@ -534,10 +764,11 @@
     Object.keys(map || {}).forEach(function (id) {
       if (id) next[id] = map[id];
     });
+    var changed = !sameStreamMap(streams, next);
     streams = next;
     if (activeId === "all") {
-      render();
-    } else if (Object.prototype.hasOwnProperty.call(streams, activeId)) {
+      if (changed) render();
+    } else if (changed && Object.prototype.hasOwnProperty.call(streams, activeId)) {
       renderTabs();
     }
   }
@@ -575,11 +806,32 @@
     }
   });
 
+  sidebarToggle.addEventListener("click", function () {
+    setSidebarCollapsed(true, true);
+  });
+
+  sidebarOpen.addEventListener("click", function () {
+    setSidebarCollapsed(false, true);
+  });
+
+  function onNarrowChange(event) {
+    if (event.matches && !sidebarCollapsed) setSidebarCollapsed(true, false);
+  }
+
+  if (typeof narrowQuery.addEventListener === "function") {
+    narrowQuery.addEventListener("change", onNarrowChange);
+  } else if (typeof narrowQuery.addListener === "function") {
+    narrowQuery.addListener(onNarrowChange);
+  }
+
   function startWatch(cfg) {
     config = cfg;
     activeId = "all";
     streams = {};
     queryInFlight = false;
+    sidebarCollapsed = initialSidebarCollapsed();
+    applySidebarState();
+    document.body.classList.add("watching");
     setupView.hidden = true;
     watchView.hidden = false;
     stageFrame.src = buildVdoUrl("all");
@@ -589,12 +841,11 @@
 
   function showSetup(message) {
     stopPolling();
+    document.body.classList.remove("watching");
     watchView.hidden = true;
     setupView.hidden = false;
-    if (message) {
-      setupError.textContent = message;
-      setupError.hidden = false;
-    }
+    setupError.textContent = message || "";
+    setupError.hidden = !message;
     setStatus("", false);
     statusText.textContent = "";
     roomInput.focus();
@@ -621,8 +872,13 @@
       setupError.hidden = false;
       return;
     }
-    if (/[\s#&?=/\\]/.test(room)) {
-      setupError.textContent = "Room name cannot contain spaces or # & ? = / \\ characters.";
+    if (!/^[A-Za-z0-9_]+$/.test(room)) {
+      setupError.textContent = "Use only letters, numbers, and underscores for the room name (no spaces or symbols).";
+      setupError.hidden = false;
+      return;
+    }
+    if (room.length > 30) {
+      setupError.textContent = "Room name must be 30 characters or fewer.";
       setupError.hidden = false;
       return;
     }
